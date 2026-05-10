@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PIDAN_LOTTERY</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        background: #0f0f12;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        color: white;
+    }
+
+    .window {
+        width: 560px;
+        background: #000;
+        border: 1px solid #444;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .title-bar {
+        background: #d9d9d9;
+        color: #222;
+        padding: 10px 14px;
+        font-weight: bold;
+    }
+
+    .content {
+        padding: 18px;
+    }
+
+    .section-title {
+        background: #1d3b69;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-bottom: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    select {
+        width: 100%;
+        padding: 10px;
+        background: #1a2c47;
+        color: white;
+        border: 1px solid #4c6fa3;
+        border-radius: 4px;
+        font-size: 16px;
+        outline: none;
+        cursor: pointer;
+    }
+
+    select:hover {
+        border-color: #74a7ff;
+    }
+
+    .result {
+        margin-top: 24px;
+        background: #121212;
+        border: 1px solid #2d2d2d;
+        border-radius: 6px;
+        padding: 14px;
+        line-height: 1.8;
+    }
+
+    .confirm-btn {
+        margin-top: 18px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        background: #2b65c8;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .confirm-btn:hover {
+        background: #3d7ff0;
+    }
+</style>
+</head>
+<body>
+
+    <div class="content">
+
+        <div class="form-group">
+            <label>總隊伍數</label>
+            <select id="totalGroup"></select>
+        </div>
+
+        <div class="form-group">
+            <label>總抽籤梯次</label>
+            <select id="totalTier"></select>
+        </div>
+
+        <button class="confirm-btn" onclick="showTier()">
+            確認
+        </button>
+
+        <div id="groupArea"></div>
+        
+        <button class="confirm-btn" onclick="showResult()">
+            確認
+        </button>
+        
+        <div id="tableArea"></div>
+    </div>
+
+
+<script>
+    var   group_list = ["A","B","C","D","E","F","G","H"];
+    let color = ["red", "orange", "yellow", "green", "blue", "magenta"];
+    function fillOptions(selectElement, max) {
+        selectElement.innerHTML = '';
+
+        for (let i = 0; i <= max; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = i;
+            selectElement.appendChild(option);
+        }
+    }
+
+    // 初始化
+    fillOptions(totalGroup, 10);
+    fillOptions(totalTier, 10);
+    // 預設值
+    //group1.value = 0;
+    //group2.value = 0;
+    //group3.value = 0;
+
+    function showTier() {
+
+        let totalTier =
+            document.getElementById("totalTier").value;
+
+        let area =
+            document.getElementById("groupArea");
+
+        area.innerHTML = "";
+
+        for (let i = 1; i <= totalTier; i++) {
+
+            // 建立外層 div
+            let div = document.createElement("div");
+            div.className = "form-group";
+
+            // 建立 label
+            let label = document.createElement("label");
+            label.textContent = `第 ${i} 輪抽籤人數`;
+            label.style.color = color[i-1];
+
+            // 建立 select
+            let select = document.createElement("select");
+            select.id = `group${i}`;
+
+            // 用你的函式加入 option
+            fillOptions(select, 20);
+
+            // 加入 div
+            div.appendChild(label);
+            div.appendChild(select);
+
+            // 加入畫面
+            area.appendChild(div);
+        }
+    }
+    
+    function showResult() {
+        let totalGroup =
+            Number(document.getElementById("totalGroup").value);
+
+        let totalTier =
+            Number(document.getElementById("totalTier").value);
+
+        // 建立 group array
+        let group = [];
+        let record = 0;
+
+        // 讀取每輪抽籤人數
+        for (let i = 1; i <= totalTier; i++) {
+            let value =
+                document.getElementById(`group${i}`).value;
+            group.push(Number(value));
+        }
+        const totalpeople = group.reduce((acc, cur )=> acc + cur);
+        
+        //每隊人數
+        let number_of_member = totalpeople/totalGroup;
+        let finalmember = new Array(totalGroup);
+        for (let i=0; i<totalGroup; i++) finalmember[i] = new Array(Number(number_of_member));
+        
+        // construct initial list
+        let inital_list = new Array(totalTier);
+        for (let i = 0; i<totalTier; i++) {
+            inital_list[i] = new Array(Number(group[i]));
+            for (let j = 0; j<group[i]; j++){
+                inital_list[i][j] = `T${i}M${j+1}`;
+            }
+        }
+        
+        // shuffle initial list
+        for (let i=0; i<inital_list.length; i++) {
+            for (let j=0; j<inital_list[i].length; j++) {
+                let k = Math.floor(Math.random() * (j + 1));
+
+                // 交換
+                [inital_list[i][j], inital_list[i][k]] = [inital_list[i][k], inital_list[i][j]];
+            }
+        }
+    
+        // check and slice
+        let count = 1;
+        for (let i = 0; i<inital_list.length; i++) {
+            if (inital_list[i].length >= 2*totalGroup) {
+                let first = inital_list[i].slice(0, totalGroup);
+                let second = inital_list[i].slice(totalGroup);
+                inital_list.splice(i, 1, first, second);
+                i = -1;
+            }
+        }
+        console.log(inital_list);
+        
+        //check out of range
+        while (inital_list.length < number_of_member) {
+            inital_list.push([]);
+        }
+        let maxlength = -1;
+        let minlength = -1;
+        while (true) {
+
+            // 找最長與最短
+            let maxIndex = 0;
+            let minIndex = 0;
+
+            for (let i = 1; i < inital_list.length; i++) {
+
+                if (inital_list[i].length >= inital_list[maxIndex].length) {
+                    maxIndex = i;
+                    maxlength = inital_list[i].length;
+                }
+
+                if (inital_list[i].length <= inital_list[minIndex].length) {
+                    minIndex = i;
+                    minlength = inital_list[i].length
+                }
+            }
+
+            // 如果已經平衡就停止
+            if (maxlength == minlength && maxlength > 0) {
+                break;
+            }
+
+            // 從最長尾端移到最短尾端
+            inital_list[minIndex].push(inital_list[maxIndex].pop());
+            maxlength --;
+            minlength ++;
+        }
+        
+        for (let i = 0; i<totalGroup; i++) {
+            for (let j=0; j<number_of_member; j++) {
+                finalmember[i][j] = inital_list[j][i];
+            }
+        }
+
+        let html = `
+        <table border="1" cellpadding="10">
+        <tr>
+            <th>Group</th>
+            <th>Member 1</th>
+            <th>Member 2</th>
+            <th>Member 3</th>
+            <th>Member 4</th>
+            <th>Member 5</th>
+            <th>Member 6</th>
+            <th>Member 7</th>
+        </tr>
+        `;
+
+        for (let g = 0; g < totalGroup; g++) {
+
+            html += `<tr>`;
+            html += `<td>${group_list[g]}</td>`;
+
+            for (let i = 0; i < 7; i++) {
+                html += `<td id="g${g}m${i}">--</td>`;
+            }
+
+            html += `</tr>`;
+        }
+
+        html += `</table>`;
+
+        document.getElementById("tableArea").innerHTML = html;
+
+        // 開始動畫
+        let color_index = 0;
+        let result = 0;
+        for (let row = 0; row < totalGroup; row ++) {
+            setTimeout(() => {
+            let interval = setInterval(() => {
+                for (let i = 0; i < 7; i++) {
+                    document.getElementById("g" + row + "m" + i).innerHTML =
+                        Math.floor(Math.random() * 16) + 1;
+            }
+            
+            }, 100);
+        
+            // 1秒後停止
+            setTimeout(() => {
+                clearInterval(interval);
+                for (let i = 0; i < 7; i++) {
+                    [color_index, result] = finalmember[row][i].match(/\d+/g).map(Number);
+                    //color_index = Number(finalmember[row][i].charAt(1));
+                    document.getElementById("g" + row + "m" + i).style.color = color[color_index];
+                    document.getElementById("g" + row + "m" + i).innerHTML = result;
+                    //    finalmember[row][i].charAt(finalmember[row][i].length - 1);
+                }
+            }, 1000);
+            }, row * 1000); // 每列延後1秒開始
+        }
+    }
+
+</script>
+</body>
+</html>
